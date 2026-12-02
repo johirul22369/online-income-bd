@@ -83,6 +83,10 @@
     .slot-2 .ad-inner{background:linear-gradient(145deg,#edf5ff,#dde6ff);} .slot-2 .ad-inner i{color:#4f8cff;}
     .slot-3 .ad-inner{background:linear-gradient(145deg,#f2fffa,#dcfff2);} .slot-3 .ad-inner i{color:#00b894;}
     .slot-4 .ad-inner{background:linear-gradient(145deg,#fff2fb,#ffe0f3);} .slot-4 .ad-inner i{color:#e84393;}
+    .slot-5 .ad-inner{background:linear-gradient(145deg,#fffbea,#fff0b8);} .slot-5 .ad-inner i{color:#f5a623;}
+    .slot-6 .ad-inner{background:linear-gradient(145deg,#f3f0ff,#e4dcff);} .slot-6 .ad-inner i{color:#6C5CE7;}
+    .slot-7 .ad-inner{background:linear-gradient(145deg,#eefcff,#d4f5fb);} .slot-7 .ad-inner i{color:#00a8c6;}
+    .slot-8 .ad-inner{background:linear-gradient(145deg,#fff1f1,#ffdede);} .slot-8 .ad-inner i{color:#ff4757;}
     .ad-card.disabled{opacity:.6;filter:grayscale(1);pointer-events:none;}
 
     /* Tasks */
@@ -114,45 +118,31 @@
     .btn-main { width: 100%; padding: 15px; border-radius: 12px; background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; border: none; font-size: 1rem; font-weight: 800; cursor: pointer; transition: 0.2s; box-shadow: 0 5px 15px rgba(108,92,231,0.3); display: flex; align-items: center; justify-content: center; gap: 10px; }
     .btn-main:active { transform: scale(0.98); }
 
-    /* =========================================
-       👑 PREMIUM LEADERBOARD STYLES (FIXED GAPS)
-       ========================================= */
+    /* 👑 PREMIUM LEADERBOARD STYLES */
     .leaderboard-title { text-align:center; font-weight:900; font-size:1.3rem; color:var(--text); margin-top:20px; z-index: 20; position: relative; }
-    
-    /* Increased margin to 110px so the crowns do not overlap the title */
     .podium-container { display: flex; justify-content: center; align-items: flex-end; gap: 8px; margin: 110px 10px 30px; }
-    
     .podium-item { text-align: center; display: flex; flex-direction: column; align-items: center; position: relative; background: #fff; padding: 15px 8px 10px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.06); width: 31%; }
     .podium-img { width: 55px; height: 55px; border-radius: 50%; border: 3px solid; object-fit: cover; background: #fff; position: absolute; top: -30px; }
     .crown { position: absolute; top: -58px; font-size: 1.8rem; text-shadow: 0 3px 8px rgba(0,0,0,0.3); z-index: 5; }
     .rank-name { font-size: 0.8rem; font-weight: 800; color: #333; margin-top: 28px; margin-bottom: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;}
-    
     .rank-stats-col { display: flex; flex-direction: column; gap: 5px; width: 100%; }
     .rank-badge { font-size: 0.7rem; font-weight: 800; padding: 5px 2px; border-radius: 8px; width: 100%; }
     .badge-bal { background: rgba(108,92,231,0.1); color: var(--primary); border: 1px dashed rgba(108,92,231,0.3); }
     .badge-ref { background: rgba(0,184,148,0.1); color: #00b894; border: 1px dashed rgba(0,184,148,0.3); }
-    
-    /* Rank 1 (Gold) */
     .rank-1 { z-index: 10; margin: 0 5px; transform: translateY(-20px); width: 35%; border: 2px solid rgba(255,215,0,0.4); background: linear-gradient(180deg, #fff, #fffdf0); }
     .rank-1 .podium-img { width: 70px; height: 70px; border-color: #ffd700; top: -40px; box-shadow: 0 0 20px rgba(255,215,0,0.5); } 
     .rank-1 .crown { color: #ffd700; font-size: 2.5rem; top: -75px; }
-    
-    /* Rank 2 (Silver) */
     .rank-2 { border: 2px solid rgba(192,192,192,0.4); background: linear-gradient(180deg, #fff, #f8f9fa); }
     .rank-2 .podium-img { border-color: #c0c0c0; box-shadow: 0 0 15px rgba(192,192,192,0.4);} 
     .rank-2 .crown { color: #c0c0c0; }
-    
-    /* Rank 3 (Bronze) */
     .rank-3 { border: 2px solid rgba(205,127,50,0.4); background: linear-gradient(180deg, #fff, #fff9f5); }
     .rank-3 .podium-img { border-color: #cd7f32; box-shadow: 0 0 15px rgba(205,127,50,0.4);} 
     .rank-3 .crown { color: #cd7f32; }
-    
     .leader-list { padding: 0 20px 30px; }
     .leader-row { display: flex; align-items: center; justify-content: space-between; background: #fff; padding: 12px 15px; border-radius: 15px; margin-bottom: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); border-left: 5px solid var(--primary);}
     .leader-left { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 0.9rem; color: #333; }
     .leader-left img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid #eee; }
     .rank-num { font-size: 1.1rem; font-weight: 900; color: #aaa; width: 28px; text-align: center; }
-    
     .leader-right-stats { text-align: right; display: flex; flex-direction: column; gap: 4px; }
     .leader-right-bal { font-weight: 800; color: var(--primary); font-size: 0.85rem; background: rgba(108,92,231,0.08); padding: 3px 10px; border-radius: 6px; display: inline-block;}
     .leader-right-ref { font-size: 0.75rem; color: #00b894; font-weight: 700; background: rgba(0,184,148,0.08); padding: 3px 10px; border-radius: 6px; display: inline-block;}
@@ -235,8 +225,6 @@
 
     <!-- ================= TAB 1: HOME ================= -->
     <div id="page-home" class="page-section active">
-      
-      <!-- Open Daily Bonus Button -->
       <div class="sec-head"><i class="fas fa-gift"></i> Daily Rewards</div>
       <div style="padding: 0 20px 15px;">
         <button class="btn-main" onclick="showBonus()" style="background: linear-gradient(135deg, #00b894, #00cec9);"><i class="fas fa-box-open"></i> Open Daily Bonus</button>
@@ -253,17 +241,17 @@
     <div id="page-referral" class="page-section">
       <div class="premium-card">
         <div class="card-title"><i class="fas fa-link" style="color:#0984e3;"></i> Your Referral Link</div>
-        <p style="font-size:0.85rem; color:#555; margin-bottom:12px; font-weight:600;">এই লিংকটি শেয়ার করুন। বন্ধুরা যোগ দিলে আপনি <b id="ref-bonus-txt" style="color:var(--primary);">...</b> পাবেন।</p>
+        <p style="font-size:0.85rem; color:#555; margin-bottom:12px; font-weight:600;">এই লিংকটি শেয়ার করুন। বন্ধুরা যোগ দিলে আপনি <b id="ref-bonus-txt" style="color:var(--primary);">...</b> পাবেন।</p>
         <div class="ref-link-box" id="ref-link-text">Loading...</div>
         <div class="flex-btns">
-          <button class="btn-blue" onclick="shareLink()"><i class="fab fa-telegram-plane"></i> শেয়ার করুন</button>
+          <button class="btn-blue" onclick="shareLink()"><i class="fab fa-telegram-plane"></i> শেয়ার করুন</button>
           <button class="btn-dark" onclick="copyLink()"><i class="fas fa-copy"></i></button>
         </div>
       </div>
       <div class="premium-card">
-        <div class="card-title"><i class="fas fa-video" style="color:#ff4757;"></i> টিউটোরিয়াল</div>
+        <div class="card-title"><i class="fas fa-video" style="color:#ff4757;"></i> টিউটোরিয়াল</div>
         <p style="font-size:0.85rem; color:#555;">কাজ বুঝতে ভিডিওটি দেখে নিন।</p>
-        <button class="btn-red" onclick="openTutorial()"><i class="fab fa-youtube"></i> টিউটোরিয়াল ভিডিও দেখুন</button>
+        <button class="btn-red" onclick="openTutorial()"><i class="fab fa-youtube"></i> টিউটোরিয়াল ভিডিও দেখুন</button>
       </div>
     </div>
 
@@ -299,19 +287,21 @@
   <script>
     // ✅ Firebase Setup
     const firebaseConfig = {
-  apiKey: "AIzaSyDE0KgYq3ypUOvu1UdHZrtw2sFdqd7bu4Q",
-  authDomain: "online-income-bd-2c5b5.firebaseapp.com",
-  databaseURL: "https://online-income-bd-2c5b5-default-rtdb.firebaseio.com",
-  projectId: "online-income-bd-2c5b5",
-  storageBucket: "online-income-bd-2c5b5.firebasestorage.app",
-  messagingSenderId: "1076377260895",
-  appId: "1:1076377260895:web:23a45caeaacd31bb30dcea",
-  measurementId: "G-T4988B6GGV"
-};
+      apiKey: "AIzaSyDE0KgYq3ypUOvu1UdHZrtw2sFdqd7bu4Q",
+      authDomain: "online-income-bd-2c5b5.firebaseapp.com",
+      databaseURL: "https://online-income-bd-2c5b5-default-rtdb.firebaseio.com",
+      projectId: "online-income-bd-2c5b5",
+      storageBucket: "online-income-bd-2c5b5.firebasestorage.app",
+      messagingSenderId: "1076377260895",
+      appId: "1:1076377260895:web:23a45caeaacd31bb30dcea",
+      measurementId: "G-T4988B6GGV"
+    };
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
     const tg = window.Telegram.WebApp;
     if(tg){ try{ tg.ready(); tg.expand(); }catch(e){} }
+
+    const AD_SLOTS = 8; // মোট অ্যাড স্লট (অ্যাডমিন প্যানেলের সাথে মিল রাখতে হবে)
 
     let appState = { user: { balance:0, totalEarned:0, referrals:0, dailyAds:{}, taskHistory:{} }, config: { adSlots:[], webTasks:{} } };
     let isBooted = false;
@@ -336,6 +326,7 @@
     function preloadAds() {
       const slots = appState.config.adSlots || [];
       slots.forEach(slot => {
+        if(!slot) return;
         if(slot.network === 'monetag' && slot.id && !document.querySelector(`script[data-zone="${slot.id}"]`)){
           const sc = document.createElement('script'); sc.src = '//libtl.com/sdk.js'; sc.dataset.zone = slot.id; sc.dataset.sdk = 'show_' + slot.id; document.body.appendChild(sc);
         } 
@@ -345,6 +336,7 @@
         else if(slot.network === 'gigapub' && !document.getElementById('giga-script')){
           const sc = document.createElement('script'); sc.id='giga-script'; sc.src = 'https://ad.gigapub.tech/script?id=1'; document.body.appendChild(sc);
         }
+        // Adsterra: Direct Link ব্যবহার হয়, তাই আগে থেকে কিছু লোড করার দরকার নেই
       });
     }
 
@@ -370,30 +362,42 @@
       }
     }
 
+    // ✅ ৮টি স্লট দেখানো হবে
     function renderAds() {
       const el = document.getElementById('ad-area'); el.innerHTML = '';
       const slots = appState.config.adSlots || [];
       const limit = Number(appState.config.dailyAdLimit || 10);
       const reward = Number(appState.config.adReward || 0.5);
       const sym = appState.config.currencySymbol || "TK";
+      const icons = ['fa-play','fa-circle-play','fa-bolt','fa-gem','fa-star','fa-fire','fa-rocket','fa-crown'];
 
-      for (let i=0; i<4; i++) {
+      for (let i = 0; i < AD_SLOTS; i++) {
         const slot = slots[i];
         const done = (appState.user.dailyAds && appState.user.dailyAds[i]) ? appState.user.dailyAds[i] : 0;
         const max = done >= limit;
         const configured = slot && slot.network && slot.network !== 'none';
         const cardClass = !configured ? 'not-set disabled' : (max ? 'disabled' : '');
-        const extraClass = (i===0?'slot-1':i===1?'slot-2':i===2?'slot-3':'slot-4');
-        const icon = (i===0?'fa-play':i===1?'fa-circle-play':i===2?'fa-bolt':'fa-gem');
 
         el.innerHTML += `
-          <div class="ad-card ${extraClass} ${cardClass}" onclick="${(!configured||max)?'':'watchAd('+i+')'}">
+          <div id="adcard-${i}" class="ad-card slot-${i+1} ${cardClass}" onclick="${(!configured||max)?'':'watchAd('+i+')'}">
             <div class="ad-inner">
-              <i class="fas ${icon}"></i> <h4>Ad Slot ${i+1}</h4>
+              <i class="fas ${icons[i]}"></i> <h4>Ad Slot ${i+1}</h4>
               <div class="reward-pill"><i class="fas fa-coins"></i> +${reward} ${sym}</div>
               ${configured ? `<div class="progress-pill">${done}/${limit} Watched</div>` : `<div class="progress-pill">Not Configured</div>`}
             </div>
           </div>`;
+      }
+    }
+
+    // ✅ Adsterra Direct Link সাহায্যকারী ফাংশন
+    function openExternal(url) {
+      if(tg && tg.openLink) tg.openLink(url); else window.open(url, '_blank');
+    }
+    async function adsterraWait(i, secs) {
+      for(let s = secs; s > 0; s--) {
+        const pill = document.querySelector('#adcard-' + i + ' .progress-pill');
+        if(pill) pill.innerText = 'Ad দেখুন... ' + s + 's';
+        await new Promise(r => setTimeout(r, 1000));
       }
     }
 
@@ -418,6 +422,13 @@
           const adCtrl = window.Adsgram.init({ blockId: slot.id ? String(slot.id) : '23393' });
           let res = await adCtrl.show();
           if(!res || res.done !== true) throw new Error("Ad Closed");
+          success = true;
+        }
+        else if (slot.network === 'adsterra') {
+          const url = String(slot.id || '').trim();
+          if(!/^https?:\/\//i.test(url)) throw new Error("Adsterra Direct Link set kora nei");
+          openExternal(url);
+          await adsterraWait(i, 15);
           success = true;
         }
 
@@ -479,7 +490,7 @@
 
     function showBonus(){ 
       if(appState.user.dailyBonusDate === todayStr()) {
-        toast("আজকের বোনাস আগেই নেওয়া হয়েছে!"); return;
+        toast("আজকের বোনাস আগেই নেওয়া হয়েছে!"); return;
       }
       document.getElementById('bonusOverlay').classList.add('show'); 
       document.getElementById('app').classList.add('blurred'); 
@@ -498,8 +509,8 @@
 
       try {
         const slots = appState.config.adSlots || [];
-        const agSlot = slots.find(s => s.network === 'adsgram');
-        const mtSlot = slots.find(s => s.network === 'monetag');
+        const agSlot = slots.find(s => s && s.network === 'adsgram');
+        const mtSlot = slots.find(s => s && s.network === 'monetag');
 
         // 1. Show Adsgram Ad First
         if (agSlot && agSlot.id) {
@@ -513,7 +524,7 @@
 
         // 2. Show Monetag Ad Second
         if (mtSlot && mtSlot.id) {
-          subText.innerText = "২য় অ্যাড লোড হচ্ছে (Monetag)... এটি শেষ অ্যাড।";
+          subText.innerText = "২য় অ্যাড লোড হচ্ছে (Monetag)... এটি শেষ অ্যাড।";
           btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading Ad 2...';
           if (typeof window['show_'+mtSlot.id] === 'function') {
             await window['show_'+mtSlot.id]();
@@ -524,7 +535,7 @@
 
         // 3. Claim Money
         btn.innerHTML = '<i class="fas fa-check"></i> Claiming...';
-        subText.innerText = "অ্যাড দেখা সফল হয়েছে! বোনাস যোগ করা হচ্ছে...";
+        subText.innerText = "অ্যাড দেখা সফল হয়েছে! বোনাস যোগ করা হচ্ছে...";
         
         const amt = Number(appState.config.dailyBonusAmount || 20);
         const newBal = (appState.user.balance || 0) + amt;
@@ -539,7 +550,7 @@
         hideBonus(); 
         toast('বোনাস ক্লেইম সফল! +' + amt);
       } catch(e) { 
-        toast(e.message === "Ad Closed or Cancelled" ? "অ্যাডটি সম্পূর্ণ দেখেননি, বোনাস বাতিল।" : "অ্যাড লোড হতে সমস্যা হয়েছে, আবার চেষ্টা করুন।");
+        toast(e.message === "Ad Closed or Cancelled" ? "অ্যাডটি সম্পূর্ণ দেখেননি, বোনাস বাতিল।" : "অ্যাড লোড হতে সমস্যা হয়েছে, আবার চেষ্টা করুন।");
         subText.innerText = "অ্যাড না দেখলে বা কেটে দিলে বোনাস বাতিল হবে। আবার চেষ্টা করুন।";
       } finally { 
         btn.disabled = false; btnCancel.disabled = false;
@@ -576,7 +587,6 @@
     }
 
     function getRefLink() { 
-      // Link should be your telegram bot username + /app (shortname) 
       return `https://t.me/${appState.config.botUsername||"bot"}/app?startapp=${appState.user.id}`; 
     }
     
@@ -588,9 +598,7 @@
     function openTutorial() { if(appState.config.tutorialLink) window.open(appState.config.tutorialLink, '_blank'); else toast('No tutorial available'); }
     function openSupport() { if(appState.config.supportLink) window.open(appState.config.supportLink, '_blank'); }
 
-    // ==========================================
-    // ✅ FIXED REFERRAL AND INITIALIZATION LOGIC 
-    // ==========================================
+    // ✅ REFERRAL AND INITIALIZATION LOGIC 
     window.onload = () => {
       document.getElementById('u-name').innerText = tgUser.first_name;
       document.getElementById('u-id').innerText = 'ID: ' + tgUser.id;
@@ -605,13 +613,12 @@
         }
       });
 
-      // 2. Initialize User Carefully to Ensure Referrals Count 100%
+      // 2. Initialize User
       const userRef = db.ref('users/' + tgUser.id);
       userRef.once('value').then(async snap => {
         const today = todayStr();
 
         if(!snap.exists()) {
-          // --- It's a brand new user! ---
           appState.user = { 
             id: tgUser.id, 
             name: tgUser.first_name, 
@@ -625,27 +632,22 @@
             dailyBonusDate: '' 
           };
           
-          // Save new user immediately
           await userRef.set(appState.user);
 
-          // --- Process The Referral Link System ---
           let refBy = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) ? tg.initDataUnsafe.start_param : null;
           
-          if(!refBy) { // Fallback if testing outside telegram natively
+          if(!refBy) {
              const urlParams = new URLSearchParams(window.location.search);
              refBy = urlParams.get('tgWebAppStartParam') || urlParams.get('startapp');
           }
 
           if(refBy && String(refBy) !== String(tgUser.id)) {
-             // We get the actual ref bonus directly from the live config
              let cSnap = await db.ref('config').once('value');
              let rBonus = (cSnap.exists() && cSnap.val().refBonus) ? Number(cSnap.val().refBonus) : 5;
 
              let refSnap = await db.ref('users/' + refBy).once('value');
              if(refSnap.exists()){
                 let r = refSnap.val();
-                
-                // ADD the bonus to the referring person's account
                 await db.ref('users/' + refBy).update({
                    referrals: (r.referrals || 0) + 1,
                    balance: (r.balance || 0) + rBonus,
@@ -682,7 +684,7 @@
       });
     };
 
-    // ✅ FIXED LEADERBOARD (Top 10, Safe Images, Fixed CSS Gaps)
+    // ✅ LEADERBOARD (Top 10)
     async function loadLeaderboard() {
       const sym = appState.config.currencySymbol || "TK";
       const snap = await db.ref('users').orderByChild('balance').limitToLast(10).once('value');
