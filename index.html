@@ -661,7 +661,14 @@
       if(tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank');
     }
     function openTutorial() { if(appState.config.tutorialLink) window.open(appState.config.tutorialLink, '_blank'); else toast('No tutorial available'); }
-    function openSupport() { if(appState.config.supportLink) window.open(appState.config.supportLink, '_blank'); }
+
+    // সাপোর্ট লিংক: t.me লিংক হলে সরাসরি টেলিগ্রামে খোলে
+    function openSupport() {
+      const link = appState.config.supportLink;
+      if(!link) return toast('Support link সেট করা নেই');
+      if(tg && tg.openTelegramLink && /^https?:\/\/t\.me\//i.test(link)) tg.openTelegramLink(link);
+      else window.open(link, '_blank');
+    }
 
     window.onload = () => {
       if(isGuest) {
@@ -726,14 +733,14 @@
         userRef.on('value', async liveSnap => {
           if(liveSnap.exists()) {
             appState.user = liveSnap.val();
-            // 🚫 Banned ইউজারকে অ্যাপ ব্যবহার করতে দেওয়া হবে না
+            // 🚫 Banned ইউজারকে অ্যাপ ব্যবহার করতে দেওয়া হবে না (সাপোর্ট বাটনসহ)
             if(appState.user.banned === true) {
               isBooted = true;
               document.getElementById('app').style.display = 'none';
               document.getElementById('bonusOverlay').classList.remove('show');
               const l = document.getElementById('loader');
               l.style.display = 'flex';
-              l.innerHTML = '<div style="color:#fff;font-weight:700;text-align:center;padding:30px;font-family:Poppins,sans-serif;line-height:1.7"><div style="font-size:2.2rem;margin-bottom:10px">🚫</div>আপনার অ্যাকাউন্টটি নিষিদ্ধ (Banned) করা হয়েছে।<br>সমস্যা মনে হলে সাপোর্টে যোগাযোগ করুন।</div>';
+              l.innerHTML = '<div style="color:#fff;font-weight:700;text-align:center;padding:30px;font-family:Poppins,sans-serif;line-height:1.7"><div style="font-size:2.2rem;margin-bottom:10px">🚫</div>আপনার অ্যাকাউন্টটি নিষিদ্ধ (Banned) করা হয়েছে।<br>সমস্যা মনে হলে সাপোর্টে যোগাযোগ করুন।<br><button onclick="openSupport()" style="margin-top:18px;padding:13px 26px;border:none;border-radius:14px;background:linear-gradient(135deg,#0984e3,#74b9ff);color:#fff;font-weight:800;font-size:1rem;cursor:pointer"><i class="fab fa-telegram-plane"></i> সাপোর্টে যোগাযোগ করুন</button></div>';
               return;
             }
             if(!appState.user.dailyAds) appState.user.dailyAds = {};
