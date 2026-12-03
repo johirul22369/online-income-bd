@@ -54,6 +54,7 @@
     .user-pill img{width:45px;height:45px;border-radius:50%;border:2px solid #fff;object-fit:cover;}
     .user-info h3{font-size:.95rem;font-weight:700;line-height:1.1;}
     .user-info p{font-size:.7rem;opacity:.8;}
+    .copy-id{background:rgba(255,255,255,.2);color:#fff;width:30px;height:30px;border-radius:50%;border:none;font-size:.8rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
     .support-btn{background:rgba(255,255,255,.2);color:#fff;width:42px;height:42px;border-radius:50%;border:none;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(5px);}
 
     .balance-card{background:linear-gradient(135deg,#f7f3ff,#e3d6ff);width:88%;margin:-70px auto 25px;padding:25px;border-radius:25px;box-shadow:0 18px 35px rgba(76,62,224,.35);text-align:center;position:relative;z-index:10;color:#3b2b6b;border:2px solid rgba(255,255,255,.9);overflow:hidden;}
@@ -268,7 +269,7 @@
   <div id="app">
     <div class="header">
       <div class="top-bar">
-        <div class="user-pill"><img id="u-img" src="https://via.placeholder.com/45"><div class="user-info"><h3 id="u-name">...</h3><p id="u-id">...</p></div></div>
+        <div class="user-pill"><img id="u-img" src="https://via.placeholder.com/45"><div class="user-info"><h3 id="u-name">...</h3><p id="u-id">...</p></div><button class="copy-id" onclick="copyUid()" title="Copy ID"><i class="fas fa-copy"></i></button></div>
         <div class="hdr-actions">
           <div class="bell-wrap"><button class="support-btn" onclick="openInbox()"><i class="fas fa-bell"></i></button><span id="bellBadge" class="bell-badge">0</span></div>
           <button class="support-btn" onclick="openSupport()"><i class="fas fa-headset"></i></button>
@@ -291,14 +292,6 @@
         <button class="btn-main" onclick="showBonus()" style="background: linear-gradient(135deg, #00b894, #00cec9);"><i class="fas fa-box-open"></i> Open Daily Bonus</button>
       </div>
 
-      <div class="premium-card">
-        <div class="card-title"><i class="fas fa-ticket" style="color:#e84393;"></i> Promo / Gift Code</div>
-        <div style="display:flex;gap:10px;">
-          <div class="input-group" style="flex:1;margin-bottom:0;"><input type="text" id="promo-input" placeholder="Enter code" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;"></div>
-          <button class="btn-main" id="btnPromo" onclick="redeemPromo()" style="width:auto;padding:0 22px;"><i class="fas fa-gift"></i></button>
-        </div>
-      </div>
-
       <div class="sec-head"><i class="fas fa-play-circle"></i> Daily Ads</div>
       <div id="ad-area" class="ad-grid"></div>
 
@@ -315,6 +308,13 @@
         <div class="flex-btns">
           <button class="btn-blue" onclick="shareLink()"><i class="fab fa-telegram-plane"></i> শেয়ার করুন</button>
           <button class="btn-dark" onclick="copyLink()"><i class="fas fa-copy"></i></button>
+        </div>
+      </div>
+      <div class="premium-card">
+        <div class="card-title"><i class="fas fa-ticket" style="color:#e84393;"></i> Promo / Gift Code</div>
+        <div style="display:flex;gap:10px;">
+          <div class="input-group" style="flex:1;margin-bottom:0;"><input type="text" id="promo-input" placeholder="Enter code" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;"></div>
+          <button class="btn-main" id="btnPromo" onclick="redeemPromo()" style="width:auto;padding:0 22px;"><i class="fas fa-gift"></i></button>
         </div>
       </div>
       <div class="premium-card">
@@ -399,6 +399,24 @@
       setTimeout(() => t.classList.remove('show'), 3000);
     }
     function todayStr() { return new Date().toISOString().slice(0, 10); }
+    // রেফার আইডি (startapp) পড়ার সব পথ: Telegram API, URL hash, URL query, initData
+    function getStartParam() {
+      try { const sp = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param; if(sp) return String(sp); } catch(e) {}
+      try {
+        const h = new URLSearchParams((window.location.hash || '').replace(/^#/, '')).get('tgWebAppStartParam');
+        if(h) return h;
+      } catch(e) {}
+      try {
+        const q = new URLSearchParams(window.location.search);
+        const v = q.get('tgWebAppStartParam') || q.get('startapp');
+        if(v) return v;
+      } catch(e) {}
+      try {
+        const sp = new URLSearchParams((tg && tg.initData) || '').get('start_param');
+        if(sp) return sp;
+      } catch(e) {}
+      return null;
+    }
     // HTML escape (নাম/ছবির লিংকে স্ক্রিপ্ট ঢোকা ঠেকায়)
     function esc(v) {
       return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -753,10 +771,23 @@
     }
 
     function getRefLink() {
-      return `https://t.me/${appState.config.botUsername||"bot"}/app?startapp=${appState.user.id}`;
+      return `https://t.me/${appState.config.botUsername||"bot"}/${appState.config.appShortName||"app"}?startapp=${appState.user.id}`;
     }
 
-    function copyLink() { navigator.clipboard.writeText(getRefLink()); toast('Link Copied!'); }
+    function fallbackCopy(text, cb) {
+      const a = document.createElement('textarea');
+      a.value = text; a.style.position = 'fixed'; a.style.opacity = '0';
+      document.body.appendChild(a); a.select();
+      try { document.execCommand('copy'); cb(); } catch(e) { toast(text); }
+      document.body.removeChild(a);
+    }
+    function copyText(text, okMsg) {
+      const done = () => toast(okMsg);
+      if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      else fallbackCopy(text, done);
+    }
+    function copyUid() { copyText(String(tgUser.id), 'ID Copied: ' + tgUser.id); }
+    function copyLink() { copyText(getRefLink(), 'Link Copied!'); }
     function shareLink() {
       const url = `https://t.me/share/url?url=${encodeURIComponent(getRefLink())}&text=Join%20Now!`;
       if(tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank');
@@ -966,30 +997,38 @@
             dailyAds: {},
             taskHistory: {},
             lastActive: today,
-            dailyBonusDate: ''
+            dailyBonusDate: '',
+            joinedAt: Date.now()
           };
+
+          let refBy = getStartParam();
+          refBy = (refBy && /^\d{3,20}$/.test(String(refBy).trim()) && String(refBy).trim() !== String(tgUser.id)) ? String(refBy).trim() : null;
+          if(refBy) appState.user.referredBy = refBy;
 
           await userRef.set(appState.user);
 
-          let refBy = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) ? tg.initDataUnsafe.start_param : null;
-
-          if(!refBy) {
-             const urlParams = new URLSearchParams(window.location.search);
-             refBy = urlParams.get('tgWebAppStartParam') || urlParams.get('startapp');
-          }
-
-          if(refBy && String(refBy) !== String(tgUser.id)) {
+          if(refBy) {
              let cSnap = await db.ref('config').once('value');
              let rBonus = (cSnap.exists() && cSnap.val().refBonus) ? Number(cSnap.val().refBonus) : 5;
 
              let refSnap = await db.ref('users/' + refBy).once('value');
              if(refSnap.exists()){
-                let r = refSnap.val();
-                await db.ref('users/' + refBy).update({
-                   referrals: inc(1),
-                   balance: inc(rBonus),
-                   totalEarned: inc(rBonus)
-                });
+                const upd = { ['users/' + refBy + '/referrals']: inc(1) };
+                if(rBonus > 0) {
+                  const lk = db.ref('balanceLog/' + refBy).push().key;
+                  upd['users/' + refBy + '/balance'] = inc(rBonus);
+                  upd['users/' + refBy + '/totalEarned'] = inc(rBonus);
+                  upd['balanceLog/' + refBy + '/' + lk] = { type: 'credit', amount: rBonus, reason: 'Referral bonus: ' + String(tgUser.first_name || 'friend').slice(0, 30), timestamp: Date.now() };
+                }
+                try {
+                  await db.ref().update(upd);
+                } catch(e1) {
+                  console.error('referral credit failed:', e1);
+                  // টাকা যোগ না হলেও অন্তত রেফার কাউন্টটা যেন বাড়ে
+                  try { await db.ref('users/' + refBy + '/referrals').set(inc(1)); } catch(e2) { console.error('referral count failed:', e2); }
+                }
+             } else {
+                console.warn('referrer not found:', refBy);
              }
           }
         }
