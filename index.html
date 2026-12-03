@@ -146,6 +146,10 @@
     .leader-right-bal { font-weight: 800; color: var(--primary); font-size: 0.85rem; background: rgba(108,92,231,0.08); padding: 3px 10px; border-radius: 6px; display: inline-block;}
     .leader-right-ref { font-size: 0.75rem; color: #00b894; font-weight: 700; background: rgba(0,184,148,0.08); padding: 3px 10px; border-radius: 6px; display: inline-block;}
 
+    .hist-reason{font-size:.72rem;color:#ff4757;font-weight:700;margin-top:3px;line-height:1.35;word-break:break-word;}
+    .bal-plus{color:#00b894 !important;}
+    .bal-minus{color:#ff4757 !important;}
+
     /* Header actions + Inbox */
     .hdr-actions{display:flex;gap:10px;align-items:center;}
     .bell-wrap{position:relative;}
@@ -287,6 +291,14 @@
         <button class="btn-main" onclick="showBonus()" style="background: linear-gradient(135deg, #00b894, #00cec9);"><i class="fas fa-box-open"></i> Open Daily Bonus</button>
       </div>
 
+      <div class="premium-card">
+        <div class="card-title"><i class="fas fa-ticket" style="color:#e84393;"></i> Promo / Gift Code</div>
+        <div style="display:flex;gap:10px;">
+          <div class="input-group" style="flex:1;margin-bottom:0;"><input type="text" id="promo-input" placeholder="Enter code" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;"></div>
+          <button class="btn-main" id="btnPromo" onclick="redeemPromo()" style="width:auto;padding:0 22px;"><i class="fas fa-gift"></i></button>
+        </div>
+      </div>
+
       <div class="sec-head"><i class="fas fa-play-circle"></i> Daily Ads</div>
       <div id="ad-area" class="ad-grid"></div>
 
@@ -338,6 +350,10 @@
         <div class="input-group"><input type="number" id="wd-amount" placeholder="Amount"></div>
         <button class="btn-main" onclick="requestWithdraw()"><i class="fas fa-paper-plane"></i> Request Withdraw</button>
         <div style="font-size: 0.8rem; color: #ff4757; text-align: center; margin-top: 15px; font-weight: 700;" id="wd-notice">Minimum withdraw: ...</div>
+      </div>
+      <div class="premium-card">
+        <div class="card-title"><i class="fas fa-scale-balanced" style="color:#f5a623;"></i> Balance Updates</div>
+        <div id="bal-log"><p style="text-align:center;color:#999;font-size:.85rem;font-weight:600;">Loading...</p></div>
       </div>
       <div class="premium-card">
         <div class="card-title"><i class="fas fa-clock-rotate-left" style="color:#0984e3;"></i> Withdraw History</div>
@@ -758,6 +774,57 @@
       else window.open(link, '_blank');
     }
 
+    // ================= Promo / Gift Code =================
+    async function redeemPromo() {
+      const input = document.getElementById('promo-input');
+      const btn = document.getElementById('btnPromo');
+      const code = input.value.trim().toUpperCase();
+      if(!/^[A-Z0-9_-]{3,20}$/.test(code)) return toast('সঠিক প্রোমো কোড দিন');
+      btn.disabled = true;
+      try {
+        const uid = appState.user.id;
+        const cs = await db.ref('promoCodes/' + code).once('value');
+        if(!cs.exists() || cs.val().active !== true) return toast('কোডটি সঠিক নয় বা বন্ধ হয়ে গেছে');
+        const c = cs.val();
+        if((c.used || 0) >= c.maxUses) return toast('এই কোডের লিমিট শেষ হয়ে গেছে');
+        if((await db.ref('promoRedeemed/' + code + '/' + uid).once('value')).exists()) return toast('আপনি এই কোড আগেই ব্যবহার করেছেন');
+        const amt = Number(c.amount);
+        const now = Date.now();
+        const logKey = db.ref('balanceLog/' + uid).push().key;
+        await db.ref().update({
+          ['promoRedeemed/' + code + '/' + uid]: { amount: amt, timestamp: now },
+          ['promoCodes/' + code + '/used']: inc(1),
+          ['users/' + uid + '/balance']: inc(amt),
+          ['users/' + uid + '/totalEarned']: inc(amt),
+          ['balanceLog/' + uid + '/' + logKey]: { type: 'credit', amount: amt, reason: 'Promo code: ' + code, timestamp: now }
+        });
+        input.value = '';
+        toast('🎁 প্রোমো কোড সফল! +' + amt);
+      } catch(e) {
+        console.error('redeemPromo error:', e);
+        toast('কোডটি ব্যবহার করা যায়নি, আবার চেষ্টা করুন');
+      } finally { btn.disabled = false; }
+    }
+
+    // ================= Balance Updates (কেন যোগ/মাইনাস হলো) =================
+    let balLogStarted = false;
+    function startBalanceLog() {
+      if(balLogStarted) return; balLogStarted = true;
+      db.ref('balanceLog/' + tgUser.id).orderByChild('timestamp').limitToLast(20).on('value', snap => {
+        const box = document.getElementById('bal-log');
+        const sym = appState.config.currencySymbol || "TK";
+        const items = []; snap.forEach(c => { items.push(c.val()); }); items.reverse();
+        if(!items.length) { box.innerHTML = '<p style="text-align:center;color:#999;font-size:.85rem;font-weight:600;padding:10px 0;">কোনো আপডেট নেই।</p>'; return; }
+        box.innerHTML = items.map(l => {
+          const plus = l.type === 'credit';
+          return `<div class="hist-item">
+            <div class="hist-left"><h4>${esc(l.reason)}</h4><small>${esc(new Date(l.timestamp).toLocaleString())}</small></div>
+            <div class="hist-right"><span class="hist-amt ${plus ? 'bal-plus' : 'bal-minus'}">${plus ? '+' : '-'}${esc(l.amount)} ${esc(sym)}</span></div>
+          </div>`;
+        }).join('');
+      }, () => { document.getElementById('bal-log').innerHTML = '<p style="text-align:center;color:#999;font-size:.85rem;">লোড হয়নি।</p>'; });
+    }
+
     // ================= পার্মানেন্ট নাম্বার =================
     function wkey(m) { return String(m).replace(/[.#$\[\]\/]/g, '_'); }
     function onWdMethodChange() {
@@ -860,7 +927,7 @@
         box.innerHTML = items.map(w => {
           const st = ['pending','approved','rejected'].includes(w.status) ? w.status : 'pending';
           return `<div class="hist-item">
-            <div class="hist-left"><h4>${esc(w.method)}</h4><small>${esc(new Date(w.timestamp).toLocaleString())}</small></div>
+            <div class="hist-left"><h4>${esc(w.method)}</h4><small>${esc(new Date(w.timestamp).toLocaleString())}</small>${(st === 'rejected' && w.reason) ? `<div class="hist-reason">কারণ: ${esc(w.reason)}</div>` : ''}</div>
             <div class="hist-right"><span class="hist-amt">${esc(w.amount)} ${esc(sym)}</span><span class="hist-badge hist-${st}">${label[st]}</span></div>
           </div>`;
         }).join('') + '<p style="font-size:.72rem;color:#999;text-align:center;margin-top:10px;font-weight:600;">Rejected হলে টাকা ব্যালেন্সে ফেরত আসে।</p>';
@@ -942,6 +1009,7 @@
                   <div style="width:84px;height:84px;margin:0 auto 16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.4rem;background:radial-gradient(circle,rgba(255,71,87,.35),rgba(255,71,87,.08));border:2px solid rgba(255,71,87,.6);box-shadow:0 0 30px rgba(255,71,87,.35);">🚫</div>
                   <div style="font-size:1.2rem;font-weight:800;margin-bottom:8px;">অ্যাকাউন্ট নিষিদ্ধ করা হয়েছে</div>
                   <div style="font-size:.88rem;font-weight:600;line-height:1.6;opacity:.8;margin-bottom:16px;">আপনার অ্যাকাউন্টটি Banned করা হয়েছে। এটা ভুল মনে হলে সাপোর্টে যোগাযোগ করুন।</div>
+                  ${appState.user.banReason ? `<div style="margin-bottom:16px;padding:11px 14px;border-radius:14px;background:rgba(255,71,87,.12);border:1px solid rgba(255,71,87,.35);font-size:.85rem;font-weight:700;line-height:1.5;text-align:left;"><span style="opacity:.7;font-size:.72rem;display:block;margin-bottom:3px;">ব্যান করার কারণ</span>${esc(appState.user.banReason)}</div>` : ''}
                   <div style="display:inline-block;padding:7px 16px;border-radius:999px;background:rgba(255,255,255,.1);border:1px dashed rgba(255,255,255,.25);font-size:.8rem;font-weight:700;margin-bottom:20px;">Your ID: ${esc(tgUser.id)}</div>
                   <button onclick="openSupport()" style="width:100%;padding:15px;border:none;border-radius:16px;background:linear-gradient(135deg,#0984e3,#74b9ff);color:#fff;font-weight:800;font-size:1rem;cursor:pointer;box-shadow:0 12px 28px rgba(9,132,227,.45);display:flex;align-items:center;justify-content:center;gap:10px;"><i class="fab fa-telegram-plane" style="font-size:1.3rem;"></i> সাপোর্টে মেসেজ করুন</button>
                   <div style="margin-top:12px;font-size:.78rem;opacity:.6;font-weight:600;">টেলিগ্রামে সরাসরি অ্যাডমিনের চ্যাট খুলবে</div>
@@ -965,6 +1033,7 @@
               startHistory();
               startInbox();
               startPayoutFeed();
+              startBalanceLog();
               document.getElementById('loader').style.display='none';
               document.getElementById('app').style.display='block';
               if(appState.user.dailyBonusDate !== today) showBonus();
