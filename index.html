@@ -664,8 +664,11 @@
 
     // সাপোর্ট লিংক: t.me লিংক হলে সরাসরি টেলিগ্রামে খোলে
     function openSupport() {
-      const link = appState.config.supportLink;
-      if(!link) return toast('Support link সেট করা নেই');
+      let link = String(appState.config.supportLink || '').trim() || 'https://t.me/BDT588';
+      // @username, t.me/username বা শুধু username দিলেও সঠিক https লিংক বানায় (না হলে নিজের সাইটে 404 আসে)
+      if(/^@/.test(link)) link = 'https://t.me/' + link.slice(1);
+      else if(/^(t\.me|telegram\.me)\//i.test(link)) link = 'https://' + link;
+      else if(!/^https?:\/\//i.test(link)) link = 'https://t.me/' + link;
       if(tg && tg.openTelegramLink && /^https?:\/\/t\.me\//i.test(link)) tg.openTelegramLink(link);
       else window.open(link, '_blank');
     }
@@ -740,7 +743,15 @@
               document.getElementById('bonusOverlay').classList.remove('show');
               const l = document.getElementById('loader');
               l.style.display = 'flex';
-              l.innerHTML = '<div style="color:#fff;font-weight:700;text-align:center;padding:30px;font-family:Poppins,sans-serif;line-height:1.7"><div style="font-size:2.2rem;margin-bottom:10px">🚫</div>আপনার অ্যাকাউন্টটি নিষিদ্ধ (Banned) করা হয়েছে।<br>সমস্যা মনে হলে সাপোর্টে যোগাযোগ করুন।<br><button onclick="openSupport()" style="margin-top:18px;padding:13px 26px;border:none;border-radius:14px;background:linear-gradient(135deg,#0984e3,#74b9ff);color:#fff;font-weight:800;font-size:1rem;cursor:pointer"><i class="fab fa-telegram-plane"></i> সাপোর্টে যোগাযোগ করুন</button></div>';
+              l.innerHTML = `
+                <div style="width:100%;max-width:360px;padding:28px 22px;border-radius:28px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 80px rgba(0,0,0,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);text-align:center;font-family:Poppins,sans-serif;color:#fff;">
+                  <div style="width:84px;height:84px;margin:0 auto 16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.4rem;background:radial-gradient(circle,rgba(255,71,87,.35),rgba(255,71,87,.08));border:2px solid rgba(255,71,87,.6);box-shadow:0 0 30px rgba(255,71,87,.35);">🚫</div>
+                  <div style="font-size:1.2rem;font-weight:800;margin-bottom:8px;">অ্যাকাউন্ট নিষিদ্ধ করা হয়েছে</div>
+                  <div style="font-size:.88rem;font-weight:600;line-height:1.6;opacity:.8;margin-bottom:16px;">আপনার অ্যাকাউন্টটি Banned করা হয়েছে। এটা ভুল মনে হলে সাপোর্টে যোগাযোগ করুন।</div>
+                  <div style="display:inline-block;padding:7px 16px;border-radius:999px;background:rgba(255,255,255,.1);border:1px dashed rgba(255,255,255,.25);font-size:.8rem;font-weight:700;margin-bottom:20px;">Your ID: ${esc(tgUser.id)}</div>
+                  <button onclick="openSupport()" style="width:100%;padding:15px;border:none;border-radius:16px;background:linear-gradient(135deg,#0984e3,#74b9ff);color:#fff;font-weight:800;font-size:1rem;cursor:pointer;box-shadow:0 12px 28px rgba(9,132,227,.45);display:flex;align-items:center;justify-content:center;gap:10px;"><i class="fab fa-telegram-plane" style="font-size:1.3rem;"></i> সাপোর্টে মেসেজ করুন</button>
+                  <div style="margin-top:12px;font-size:.78rem;opacity:.6;font-weight:600;">টেলিগ্রামে সরাসরি অ্যাডমিনের চ্যাট খুলবে</div>
+                </div>`;
               return;
             }
             if(!appState.user.dailyAds) appState.user.dailyAds = {};
