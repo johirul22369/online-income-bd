@@ -189,6 +189,36 @@
     .hist-approved{background:rgba(0,184,148,.15);color:#00b894;}
     .hist-rejected{background:rgba(255,71,87,.12);color:#ff4757;}
 
+    /* Daily Spin */
+    .spin-card{background:#1a1340;max-height:94vh;overflow-y:auto;border-radius:22px;}
+    .spin-x{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:none;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;z-index:10;}
+    .spin-crown{font-size:2rem;color:#facc15;display:block;margin-bottom:2px;}
+    .spin-ribbon{display:inline-block;background:#e84393;border:2px solid #facc15;border-radius:10px;padding:6px 26px;font-size:1.2rem;font-weight:800;color:#fff;margin-bottom:6px;}
+    .spin-timer{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px 0 2px;font-size:.78rem;color:#c9c2f5;font-weight:600;}
+    .spin-timer i{color:#facc15;font-size:1.1rem;}
+    .spin-timer .tb{display:inline-block;min-width:34px;background:#241a5c;border:1px solid #6b5bd6;border-radius:8px;padding:5px 3px;font-size:1.05rem;font-weight:800;color:#facc15;}
+    .spin-wrap{position:relative;width:320px;max-width:100%;height:320px;margin:8px auto 4px;}
+    .sp-cv{position:absolute;border-radius:50%;}
+    .spin-aura{position:absolute;left:50%;top:50%;width:292px;height:292px;margin:-146px 0 0 -146px;border-radius:50%;box-shadow:0 0 40px 14px rgba(162,155,254,.55),0 0 90px 34px rgba(232,67,147,.3);animation:spAura 2.4s ease-in-out infinite;}
+    @keyframes spAura{50%{box-shadow:0 0 54px 22px rgba(162,155,254,.7),0 0 110px 46px rgba(232,67,147,.38);}}
+    #spinRimB{animation:spTw 1s linear infinite;}
+    #spinRimA{animation:spTw 1s linear infinite;animation-delay:-.5s;}
+    @keyframes spTw{0%,49%{opacity:1}50%,100%{opacity:.35}}
+    #spinCanvas{transition:transform 4.2s cubic-bezier(.12,.7,.1,1);}
+    .spin-pointer{position:absolute;left:50%;top:4px;margin-left:-17px;width:0;height:0;border-left:17px solid transparent;border-right:17px solid transparent;border-top:46px solid #ff4d8d;z-index:4;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));}
+    .spin-hint{font-size:.82rem;color:#c9c2f5;min-height:20px;margin-top:4px;}
+    .spin-result{min-height:40px;font-weight:800;font-size:.98rem;color:#facc15;line-height:1.4;margin:2px 0 0;}
+    .spin-claim{width:100%;height:52px;border-radius:999px;border:2px solid #fff;background:#facc15;color:#4b2a9a;font-size:1.1rem;font-weight:800;cursor:pointer;margin-top:6px;}
+    .spin-claim:active{transform:scale(.97);}
+    .spin-claim.done{background:#6b6591;color:#e5e7eb;}
+    .spin-claim:disabled{opacity:.75;cursor:not-allowed;}
+    .spin-winners{margin-top:16px;border:2px solid #f5a623;border-radius:18px;padding:10px 12px;text-align:left;background:#241a5c;}
+    .sw-head{display:flex;align-items:center;gap:8px;font-size:.95rem;font-weight:800;color:#facc15;padding-bottom:6px;}
+    .sw-row{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;border-top:1px solid #4b3e8f;font-size:.85rem;color:#e9e5ff;font-weight:600;}
+    .sw-row small{color:#9d93d9;font-size:.7rem;margin-left:4px;}
+    .sw-row b{color:#facc15;}
+    .sw-empty{color:#9d93d9;font-size:.8rem;text-align:center;padding:8px 0;}
+
     /* Bottom Nav */
     .nav{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:90%;max-width:400px;background:#2d3436;display:flex;justify-content:space-around;padding:15px;border-radius:25px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:100;}
     .nav i{font-size:1.4rem;color:rgba(255,255,255,.4);cursor:pointer;transition:.3s;}
@@ -261,6 +291,33 @@
     </div>
   </div>
 
+  <div id="spinOverlay" class="bonus-overlay" onclick="if(event.target===this)closeSpin()">
+    <div class="bonus-card spin-card">
+      <button class="spin-x" onclick="closeSpin()"><i class="fas fa-times"></i></button>
+      <div class="bonus-body">
+        <i class="fas fa-crown spin-crown"></i>
+        <div class="spin-ribbon">লাকি স্পিন</div>
+        <div class="bonus-sub" style="margin-bottom:6px;">প্রতিদিন ১ বার, জিতুন ১ থেকে ১০০ টাকা পর্যন্ত</div>
+        <div class="spin-timer"><i class="fas fa-clock"></i> পরবর্তী স্পিন <span class="tb" id="sp-h">00</span>:<span class="tb" id="sp-m">00</span>:<span class="tb" id="sp-s">00</span></div>
+        <div class="spin-wrap">
+          <div class="spin-aura"></div>
+          <canvas id="spinSpk" class="sp-cv" width="640" height="640" style="inset:0;width:320px;height:320px;"></canvas>
+          <canvas id="spinRimA" class="sp-cv" width="600" height="600" style="inset:14px;width:292px;height:292px;"></canvas>
+          <canvas id="spinRimB" class="sp-cv" width="600" height="600" style="inset:14px;width:292px;height:292px;"></canvas>
+          <canvas id="spinCanvas" class="sp-cv" width="600" height="600" style="inset:42px;width:236px;height:236px;"></canvas>
+          <div class="spin-pointer"></div>
+        </div>
+        <div id="spinHint" class="spin-hint"></div>
+        <div id="spinResult" class="spin-result"></div>
+        <button id="btnSpin" class="spin-claim" onclick="doSpin()">Claim</button>
+        <div class="spin-winners">
+          <div class="sw-head"><i class="fas fa-trophy"></i> কে কত টাকা পেলো</div>
+          <div id="spinWinners"><p class="sw-empty">এখনো কেউ জেতেনি</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="tagAdOverlay" class="tagad-overlay">
     <iframe id="tagAdFrame" class="tagad-frame" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-same-origin"></iframe>
     <div id="tagAdTimer" class="tagad-timer"></div>
@@ -290,6 +347,7 @@
       <div class="sec-head"><i class="fas fa-gift"></i> Daily Rewards</div>
       <div style="padding: 0 20px 15px;">
         <button class="btn-main" onclick="showBonus()" style="background: linear-gradient(135deg, #00b894, #00cec9);"><i class="fas fa-box-open"></i> Open Daily Bonus</button>
+        <button class="btn-main" onclick="openSpin()" style="margin-top:10px;background: linear-gradient(135deg, #e84393, #fd79a8);"><i class="fas fa-dharmachakra"></i> Daily Spin</button>
       </div>
 
       <div class="sec-head"><i class="fas fa-play-circle"></i> Daily Ads</div>
@@ -315,6 +373,14 @@
         <div style="display:flex;gap:10px;">
           <div class="input-group" style="flex:1;margin-bottom:0;"><input type="text" id="promo-input" placeholder="Enter code" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;"></div>
           <button class="btn-main" id="btnPromo" onclick="redeemPromo()" style="width:auto;padding:0 22px;"><i class="fas fa-gift"></i></button>
+        </div>
+      </div>
+      <div class="premium-card" id="ref-enter-card" style="display:none;">
+        <div class="card-title"><i class="fas fa-user-plus" style="color:#00b894;"></i> কার রেফারে এসেছেন?</div>
+        <p style="font-size:.8rem;color:#777;font-weight:600;margin-bottom:12px;line-height:1.5;">যে বন্ধু আপনাকে এই অ্যাপের লিংক দিয়েছে তার আইডি দিন। একবারই দেওয়া যাবে।</p>
+        <div style="display:flex;gap:10px;">
+          <div class="input-group" style="flex:1;margin-bottom:0;"><input type="text" id="manual-ref" inputmode="numeric" placeholder="বন্ধুর আইডি" autocomplete="off"></div>
+          <button class="btn-main" id="btnManualRef" onclick="submitManualRef()" style="width:auto;padding:0 22px;"><i class="fas fa-check"></i></button>
         </div>
       </div>
       <div class="premium-card">
@@ -415,6 +481,8 @@
         const sp = new URLSearchParams((tg && tg.initData) || '').get('start_param');
         if(sp) return sp;
       } catch(e) {}
+      try { const ip = window.Telegram && window.Telegram.WebView && window.Telegram.WebView.initParams; if(ip && ip.tgWebAppStartParam) return String(ip.tgWebAppStartParam); } catch(e) {}
+      try { const raw = sessionStorage.getItem('__telegram__initParams'); if(raw) { const o = JSON.parse(raw); if(o && o.tgWebAppStartParam) return String(o.tgWebAppStartParam); } } catch(e) {}
       return null;
     }
     // HTML escape (নাম/ছবির লিংকে স্ক্রিপ্ট ঢোকা ঠেকায়)
@@ -458,6 +526,7 @@
       document.querySelectorAll('.currency').forEach(el => el.innerText = sym);
 
       document.getElementById('ref-link-text').innerText = getRefLink();
+      document.getElementById('ref-enter-card').style.display = canManualRef() ? 'block' : 'none';
       document.getElementById('ref-bonus-txt').innerText = (appState.config.refBonus || 5) + " " + sym;
       document.getElementById('bonusAmt').innerText = appState.config.dailyBonusAmount || 20;
       document.getElementById('wd-notice').innerText = appState.config.withdrawNotice || `Minimum withdraw: ${appState.config.minWithdraw||10} ${sym}`;
@@ -657,6 +726,159 @@
       toast('Claimed Successfully!');
     }
 
+    // ================= Daily Spin =================
+    const SPIN_DEFAULT = [{amount:1,weight:26.4},{amount:0,weight:15},{amount:1,weight:26.3},{amount:2,weight:3.5},{amount:1,weight:26.3},{amount:5,weight:2},{amount:10,weight:0.4},{amount:100,weight:0.1}];
+    const SPIN_SORRY = 'দুঃখিত, আগামীকাল আবার চেষ্টা করুন';
+    const SPIN_FONT = 'Poppins, "Noto Sans Bengali", sans-serif';
+    let spinBusy = false, spinAngle = 0, spinStaticDrawn = false, spinTimerIv = null, spinFeedStarted = false;
+    function spinPrizes() { const p = appState.config.spinPrizes; return (Array.isArray(p) && p.length >= 2) ? p : SPIN_DEFAULT; }
+    function spinDone() { return !!(appState.user.taskHistory && appState.user.taskHistory['spin_' + todayStr()]); }
+    function maskUid(id) { const t = String(id || ''); return t.length > 4 ? t.slice(0, 2) + '••••' + t.slice(-2) : '••••'; }
+    function spinTxtColor(a) { return a <= 0 ? '#6b6591' : a <= 1 ? '#4b3ee0' : a <= 2 ? '#0a60c2' : a <= 5 ? '#c2570c' : a <= 10 ? '#a21caf' : '#b45309'; }
+
+    // রিম (সোনালি-বেগুনি বর্ডার + আলো) ও ঝিকমিক কণা: একবারই আঁকা হয়
+    function drawSpinStatic() {
+      if(spinStaticDrawn) return;
+      const eA = document.getElementById('spinRimA'), eB = document.getElementById('spinRimB'), eK = document.getElementById('spinSpk');
+      if(!eA || !eA.getContext) return;
+      spinStaticDrawn = true;
+      const A = eA.getContext('2d'), B = eB.getContext('2d'), K = eK.getContext('2d'), C = 300;
+      for(let i = 0; i < 46; i++) {
+        const an = i * 2.399, r = 300 + ((i * 37) % 40), x = 320 + r * Math.cos(an), y = 320 + r * Math.sin(an), s = 3 + (i % 4);
+        const g = K.createRadialGradient(x, y, 0, x, y, s * 3); g.addColorStop(0, '#fff6bf'); g.addColorStop(1, 'rgba(250,204,21,0)');
+        K.beginPath(); K.arc(x, y, s * 3, 0, 7); K.fillStyle = g; K.fill();
+      }
+      const gold = A.createLinearGradient(0, 0, 600, 600); gold.addColorStop(0, '#fde68a'); gold.addColorStop(.5, '#f59e0b'); gold.addColorStop(1, '#b45309');
+      A.beginPath(); A.arc(C, C, 298, 0, 7); A.fillStyle = gold; A.fill();
+      const pur = A.createLinearGradient(0, 0, 600, 600); pur.addColorStop(0, '#a99dff'); pur.addColorStop(.5, '#6C5CE7'); pur.addColorStop(1, '#34229e');
+      A.beginPath(); A.arc(C, C, 288, 0, 7); A.fillStyle = pur; A.fill();
+      A.beginPath(); A.arc(C, C, 250, 0, 7); A.fillStyle = gold; A.fill();
+      A.beginPath(); A.arc(C, C, 243, 0, 7); A.fillStyle = '#2b1d6e'; A.fill();
+      for(let i = 0; i < 24; i++) {
+        const x = i % 2 ? B : A, an = i * Math.PI / 12 - Math.PI / 2, px = C + 269 * Math.cos(an), py = C + 269 * Math.sin(an);
+        const rg = x.createRadialGradient(px, py, 0, px, py, 17); rg.addColorStop(0, '#fff'); rg.addColorStop(.4, i % 2 ? '#ffc4e1' : '#fff3b0'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+        x.beginPath(); x.arc(px, py, 17, 0, 7); x.fillStyle = rg; x.fill();
+        x.beginPath(); x.arc(px, py, 7, 0, 7); x.fillStyle = '#fff'; x.fill();
+      }
+    }
+    function drawWheel() {
+      drawSpinStatic();
+      const cv = document.getElementById('spinCanvas'); if(!cv || !cv.getContext) return;
+      const X = cv.getContext('2d'), P = spinPrizes(), n = P.length, R = 300, seg = 2 * Math.PI / n, cx = R - 52;
+      X.clearRect(0, 0, 600, 600);
+      for(let i = 0; i < n; i++) {
+        const a0 = -Math.PI / 2 + i * seg, a = Number(P[i].amount) || 0;
+        const light = a >= 100 ? ['#fff4c4', '#ffe08a'] : (i % 2 ? ['#f1ecff', '#d9ceff'] : ['#ffffff', '#ece6ff']);
+        const g = X.createRadialGradient(R, R, 20, R, R, R); g.addColorStop(0, light[0]); g.addColorStop(1, light[1]);
+        X.beginPath(); X.moveTo(R, R); X.arc(R, R, R - 2, a0, a0 + seg); X.closePath(); X.fillStyle = g; X.fill();
+        X.strokeStyle = '#f5a623'; X.lineWidth = 4; X.stroke();
+        X.save(); X.translate(R, R); X.rotate(a0 + seg / 2); X.textAlign = 'center'; X.textBaseline = 'middle';
+        if(a > 0) {
+          const cg = X.createRadialGradient(cx - 8, -8, 2, cx, 0, 36); cg.addColorStop(0, '#fff3b0'); cg.addColorStop(1, '#e8920c');
+          X.beginPath(); X.arc(cx, 0, 32, 0, 7); X.fillStyle = cg; X.fill(); X.strokeStyle = '#b45309'; X.lineWidth = 4; X.stroke();
+          X.fillStyle = '#8a4a06'; X.font = '800 36px ' + SPIN_FONT; X.fillText('৳', cx, 2);
+          X.fillStyle = spinTxtColor(a); X.font = '800 64px ' + SPIN_FONT; X.fillText(String(a), 150, 2);
+        } else {
+          X.beginPath(); X.arc(cx, 0, 32, 0, 7); X.fillStyle = '#ddd6ff'; X.fill(); X.strokeStyle = '#8f84d6'; X.lineWidth = 4; X.stroke();
+          X.fillStyle = '#5b4fa8'; X.beginPath(); X.arc(cx - 10, -8, 4.5, 0, 7); X.fill(); X.beginPath(); X.arc(cx + 10, -8, 4.5, 0, 7); X.fill();
+          X.strokeStyle = '#5b4fa8'; X.lineWidth = 4; X.lineCap = 'round'; X.beginPath(); X.arc(cx, 17, 11, Math.PI * 1.15, Math.PI * 1.85); X.stroke();
+          X.fillStyle = spinTxtColor(0); X.font = '800 34px ' + SPIN_FONT; X.fillText('দুঃখিত', 150, 2);
+        }
+        X.restore();
+      }
+    }
+    function pickPrize(P) {
+      const w = P.map(p => Math.max(0, Number(p.weight) || 0)), tot = w.reduce((a, b) => a + b, 0);
+      if(tot <= 0) return 0;
+      let r = Math.random() * tot;
+      for(let i = 0; i < w.length; i++) { r -= w[i]; if(r < 0) return i; }
+      return w.length - 1;
+    }
+    async function showSpinAd() {
+      const slots = appState.config.adSlots || [];
+      const ag = slots.find(s => s && s.network === 'adsgram' && s.id);
+      const mt = slots.find(s => s && s.network === 'monetag' && s.id);
+      const gp = slots.find(s => s && s.network === 'gigapub');
+      if(ag) {
+        if(typeof window.Adsgram === 'undefined') throw new Error('Ad loading...');
+        const r = await window.Adsgram.init({ blockId: String(ag.id) }).show();
+        if(!r || r.done !== true) throw new Error('Ad Closed');
+        return;
+      }
+      if(mt) { const f = window['show_' + mt.id]; if(typeof f !== 'function') throw new Error('Ad loading...'); await f(); return; }
+      if(gp) { if(typeof window.showGiga !== 'function') throw new Error('Ad loading...'); await window.showGiga(); return; }
+    }
+    function updateSpinBtn() {
+      const b = document.getElementById('btnSpin'), done = spinDone();
+      b.disabled = spinBusy;
+      b.className = 'spin-claim' + (done ? ' done' : '');
+      b.innerText = done ? 'আজকের ক্লেইম শেষ' : 'Claim';
+      document.getElementById('spinHint').innerText = spinBusy ? '' : (done ? 'কাল আবার আসুন' : 'নিচের Claim বাটনে চাপ দিন');
+    }
+    function tickSpinTimer() {
+      const d = new Date(), nx = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1);
+      const s = Math.max(0, Math.floor((nx - d.getTime()) / 1000)), p = v => (v < 10 ? '0' : '') + v;
+      document.getElementById('sp-h').innerText = p(Math.floor(s / 3600));
+      document.getElementById('sp-m').innerText = p(Math.floor(s % 3600 / 60));
+      document.getElementById('sp-s').innerText = p(s % 60);
+    }
+    // কে কত টাকা পেলো: আসল বিজয়ীদের লাইভ তালিকা
+    function startSpinFeed() {
+      if(spinFeedStarted) return; spinFeedStarted = true;
+      db.ref('spinFeed').orderByChild('timestamp').limitToLast(15).on('value', snap => {
+        const arr = []; snap.forEach(c => { arr.push(c.val()); }); arr.reverse();
+        const box = document.getElementById('spinWinners'), sym = appState.config.currencySymbol || 'TK';
+        if(!arr.length) { box.innerHTML = '<p class="sw-empty">এখনো কেউ জেতেনি</p>'; return; }
+        box.innerHTML = arr.map(w => `<div class="sw-row"><span>${esc(w.name)}<small>ID ${esc(w.maskedId)}</small></span><b>${esc(w.amount)} ${esc(sym)}</b></div>`).join('');
+      }, () => { document.getElementById('spinWinners').innerHTML = '<p class="sw-empty">তালিকা লোড হয়নি।</p>'; });
+    }
+    function openSpin() {
+      if(appState.config.spinEnabled === false) return toast('স্পিন এখন বন্ধ আছে');
+      drawWheel(); updateSpinBtn(); startSpinFeed(); tickSpinTimer();
+      clearInterval(spinTimerIv); spinTimerIv = setInterval(tickSpinTimer, 1000);
+      document.getElementById('spinResult').innerText = '';
+      document.getElementById('spinOverlay').classList.add('show');
+    }
+    function closeSpin() { if(spinBusy) return; clearInterval(spinTimerIv); document.getElementById('spinOverlay').classList.remove('show'); }
+    async function doSpin() {
+      if(spinBusy) return;
+      if(spinDone()) return toast('আজকের স্পিন আগেই নেওয়া হয়েছে!');
+      spinBusy = true; updateSpinBtn();
+      const res = document.getElementById('spinResult'); res.innerText = '';
+      const sym = appState.config.currencySymbol || 'TK';
+      try {
+        if(appState.config.spinRequireAd !== false) await showSpinAd();
+        const P = spinPrizes(), idx = pickPrize(P);
+        const amt = Math.min(100, Math.max(0, Number(P[idx].amount) || 0));
+        const uid = appState.user.id, today = todayStr(), upd = {};
+        upd['users/' + uid + '/taskHistory/spin_' + today] = true;
+        if(amt > 0) {
+          const lk = db.ref('balanceLog/' + uid).push().key;
+          upd['users/' + uid + '/balance'] = inc(amt);
+          upd['users/' + uid + '/totalEarned'] = inc(amt);
+          upd['balanceLog/' + uid + '/' + lk] = { type: 'credit', amount: amt, reason: 'Daily Spin', timestamp: Date.now() };
+        }
+        await db.ref().update(upd);
+        // বিজয়ীদের তালিকায় নাম: আলাদা ধাপ, ফেল করলেও স্পিন নষ্ট হয় না
+        if(amt > 0) {
+          try { await db.ref('spinFeed/' + uid + '_' + today).set({ name: String(appState.user.name || 'User').slice(0, 12), maskedId: maskUid(uid), amount: amt, timestamp: Date.now() }); }
+          catch(fe) { console.warn('spinFeed write failed:', fe); }
+        }
+        // হুইল ঘোরানো: বিজয়ী ঘরের মাঝখান পয়েন্টারের নিচে এসে থামবে
+        const seg = 360 / P.length, center = (idx + 0.5) * seg, jitter = (Math.random() - 0.5) * seg * 0.6;
+        const cur = spinAngle % 360, targetMod = (((360 - center + jitter) % 360) + 360) % 360;
+        spinAngle += 360 * 6 + ((targetMod - cur + 360) % 360);
+        document.getElementById('spinCanvas').style.transform = 'rotate(' + spinAngle + 'deg)';
+        await new Promise(r => setTimeout(r, 4400));
+        res.innerText = amt > 0 ? '🎉 অভিনন্দন! আপনি জিতেছেন ' + amt + ' ' + sym : (appState.config.spinLuckMsg || SPIN_SORRY);
+        if(amt > 0) toast('🎉 স্পিনে জিতেছেন +' + amt);
+      } catch(e) {
+        console.error('spin error:', e);
+        const m = (e && e.message) || '';
+        toast(m === 'Ad Closed' ? 'অ্যাডটি সম্পূর্ণ দেখুন, তাহলেই স্পিন পাবেন।' : (/Ad loading/.test(m) ? 'অ্যাড লোড হচ্ছে, একটু পরে চেষ্টা করুন।' : 'স্পিন করা যায়নি, আবার চেষ্টা করুন।'));
+      } finally { spinBusy = false; updateSpinBtn(); }
+    }
+
     function showBonus(){
       if(appState.user.dailyBonusDate === todayStr()) {
         toast("আজকের বোনাস আগেই নেওয়া হয়েছে!"); return;
@@ -768,6 +990,51 @@
         if(wdDeducted) { try { await db.ref('users/' + appState.user.id).update({ balance: inc(amount) }); } catch(_) {} wdDeducted = false; }
         toast('Error Processing Request');
       }
+    }
+
+    // রেফারারকে বোনাস ও কাউন্ট দেয়; ফলাফলের অবস্থা (status) ফেরত দেয়
+    async function creditReferrer(refBy) {
+      try {
+        const cSnap = await db.ref('config').once('value');
+        const rBonus = (cSnap.exists() && cSnap.val().refBonus) ? Number(cSnap.val().refBonus) : 5;
+        const refSnap = await db.ref('users/' + refBy).once('value');
+        if(!refSnap.exists()) return 'referrer_not_found';
+        const upd = { ['users/' + refBy + '/referrals']: inc(1) };
+        if(rBonus > 0) {
+          const lk = db.ref('balanceLog/' + refBy).push().key;
+          upd['users/' + refBy + '/balance'] = inc(rBonus);
+          upd['users/' + refBy + '/totalEarned'] = inc(rBonus);
+          upd['balanceLog/' + refBy + '/' + lk] = { type: 'credit', amount: rBonus, reason: 'Referral bonus: ' + String(tgUser.first_name || 'friend').slice(0, 30), timestamp: Date.now() };
+        }
+        try { await db.ref().update(upd); return 'credited'; }
+        catch(e1) {
+          console.error('referral credit failed:', e1);
+          try { await db.ref('users/' + refBy + '/referrals').set(inc(1)); return 'count_only:' + String(e1 && (e1.code || e1.message)).slice(0, 40); }
+          catch(e2) { console.error('referral count failed:', e2); return 'failed:' + String(e2 && (e2.code || e2.message)).slice(0, 40); }
+        }
+      } catch(eAll) { return 'error:' + String(eAll && (eAll.code || eAll.message)).slice(0, 40); }
+    }
+    // লিংকে রেফার আইডি না এলে নতুন ইউজার (৪৮ ঘণ্টার মধ্যে) হাতে আইডি দিতে পারবে
+    function canManualRef() {
+      const u = appState.user;
+      return !!(u && !u.referredBy && u.joinedAt && (Date.now() - u.joinedAt) < 48 * 3600 * 1000);
+    }
+    async function submitManualRef() {
+      const inp = document.getElementById('manual-ref'), btn = document.getElementById('btnManualRef');
+      const id = inp.value.trim();
+      if(!/^\d{3,20}$/.test(id) || id === String(appState.user.id)) return toast('সঠিক রেফার আইডি দিন');
+      if(!canManualRef()) return toast('এখন আর রেফার আইডি দেওয়া যাবে না');
+      btn.disabled = true;
+      try {
+        const rs = await db.ref('users/' + id).once('value');
+        if(!rs.exists()) return toast('এই আইডির ইউজার পাওয়া যায়নি');
+        await db.ref('users/' + appState.user.id + '/referredBy').set(id); // একবারই সেভ হয়
+        const st = await creditReferrer(id);
+        try { await db.ref('users/' + appState.user.id + '/taskHistory/ref_status').set('manual:' + st); } catch(_) {}
+        inp.value = '';
+        toast(st === 'credited' ? 'রেফার সফল ✅' : 'রেফার জমা হয়েছে');
+      } catch(e) { console.error('manual ref error:', e); toast('রেফার আইডি সেভ হয়নি, আবার চেষ্টা করুন'); }
+      finally { btn.disabled = false; }
     }
 
     function getRefLink() {
@@ -1001,36 +1268,17 @@
             joinedAt: Date.now()
           };
 
-          let refBy = getStartParam();
-          refBy = (refBy && /^\d{3,20}$/.test(String(refBy).trim()) && String(refBy).trim() !== String(tgUser.id)) ? String(refBy).trim() : null;
+          const rawRef = getStartParam();
+          let refBy = (rawRef && /^\d{3,20}$/.test(String(rawRef).trim()) && String(rawRef).trim() !== String(tgUser.id)) ? String(rawRef).trim() : null;
+          // refStatus: অ্যাডমিন প্যানেলে দেখা যাবে রেফার কেন কাউন্ট হলো বা হলো না
+          let refStatus = !rawRef ? 'no_param' : (refBy ? 'pending' : (String(rawRef).trim() === String(tgUser.id) ? 'self' : 'bad_param:' + String(rawRef).slice(0, 30)));
           if(refBy) appState.user.referredBy = refBy;
 
           await userRef.set(appState.user);
 
-          if(refBy) {
-             let cSnap = await db.ref('config').once('value');
-             let rBonus = (cSnap.exists() && cSnap.val().refBonus) ? Number(cSnap.val().refBonus) : 5;
-
-             let refSnap = await db.ref('users/' + refBy).once('value');
-             if(refSnap.exists()){
-                const upd = { ['users/' + refBy + '/referrals']: inc(1) };
-                if(rBonus > 0) {
-                  const lk = db.ref('balanceLog/' + refBy).push().key;
-                  upd['users/' + refBy + '/balance'] = inc(rBonus);
-                  upd['users/' + refBy + '/totalEarned'] = inc(rBonus);
-                  upd['balanceLog/' + refBy + '/' + lk] = { type: 'credit', amount: rBonus, reason: 'Referral bonus: ' + String(tgUser.first_name || 'friend').slice(0, 30), timestamp: Date.now() };
-                }
-                try {
-                  await db.ref().update(upd);
-                } catch(e1) {
-                  console.error('referral credit failed:', e1);
-                  // টাকা যোগ না হলেও অন্তত রেফার কাউন্টটা যেন বাড়ে
-                  try { await db.ref('users/' + refBy + '/referrals').set(inc(1)); } catch(e2) { console.error('referral count failed:', e2); }
-                }
-             } else {
-                console.warn('referrer not found:', refBy);
-             }
-          }
+          if(refBy) refStatus = await creditReferrer(refBy);
+          // নতুন ইউজারের রেফার অবস্থা সেভ করা (ডিবাগের জন্য)
+          try { await db.ref('users/' + tgUser.id + '/taskHistory/ref_status').set(refStatus); } catch(_) {}
         }
 
         userRef.on('value', async liveSnap => {
