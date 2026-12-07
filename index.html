@@ -222,6 +222,20 @@
     .sw-row b{color:#facc15;}
     .sw-empty{color:#9d93d9;font-size:.8rem;text-align:center;padding:8px 0;}
 
+    /* Live Banner */
+    .bn-overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:12800;padding:18px;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
+    .bn-overlay.show{display:flex;}
+    .bn-card{position:relative;width:100%;max-width:400px;border-radius:24px;padding:20px 18px 16px;background:linear-gradient(145deg,#2a1b6e,#1a1340);border:2px solid #facc15;box-shadow:0 25px 60px rgba(0,0,0,.5),0 0 40px rgba(162,155,254,.35);color:#fff;animation:pop .22s ease-out;}
+    .bn-x{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:1rem;}
+    .bn-live{display:inline-flex;align-items:center;gap:7px;background:rgba(255,71,87,.16);border:1px solid rgba(255,71,87,.6);color:#ff9aa4;padding:4px 12px;border-radius:999px;font-size:.72rem;font-weight:800;letter-spacing:1px;margin-bottom:10px;}
+    .bn-live i{width:8px;height:8px;border-radius:50%;background:#ff4757;animation:bnBlink 1s infinite;}
+    @keyframes bnBlink{50%{opacity:.25}}
+    .bn-title{font-size:1.2rem;font-weight:800;color:#facc15;margin-bottom:10px;line-height:1.3;}
+    .bn-lines{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;max-height:48vh;overflow-y:auto;}
+    .bn-line{background:rgba(255,255,255,.07);border-radius:12px;padding:9px 12px;font-size:.84rem;line-height:1.5;font-weight:600;color:#ece8ff;}
+    .bn-btn{width:100%;height:46px;border:none;border-radius:999px;background:#facc15;color:#4b2a9a;font-size:1rem;font-weight:800;cursor:pointer;}
+    .bn-btn:active{transform:scale(.97);}
+
     /* Bottom Nav */
     .nav{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:90%;max-width:400px;background:#2d3436;display:flex;justify-content:space-around;padding:15px;border-radius:25px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:100;}
     .nav i{font-size:1.4rem;color:rgba(255,255,255,.4);cursor:pointer;transition:.3s;}
@@ -294,6 +308,16 @@
     </div>
   </div>
 
+  <div id="bannerOverlay" class="bn-overlay">
+    <div class="bn-card">
+      <button class="bn-x" onclick="closeBanner()"><i class="fas fa-times"></i></button>
+      <div class="bn-live"><i></i> LIVE আপডেট</div>
+      <div id="bnTitle" class="bn-title"></div>
+      <div id="bnLines" class="bn-lines"></div>
+      <button id="bnBtn" class="bn-btn" onclick="closeBanner()"></button>
+    </div>
+  </div>
+
   <div id="spinOverlay" class="bonus-overlay" onclick="if(event.target===this)closeSpin()">
     <div class="bonus-card spin-card">
       <button class="spin-x" onclick="closeSpin()"><i class="fas fa-times"></i></button>
@@ -349,7 +373,7 @@
       <div class="sec-head"><i class="fas fa-gift"></i> Daily Rewards</div>
       <div style="padding: 0 20px 15px;">
         <button class="btn-main" onclick="showBonus()" style="background: linear-gradient(135deg, #00b894, #00cec9);"><i class="fas fa-box-open"></i> Open Daily Bonus</button>
-        <button class="btn-main" onclick="openSpin()" style="margin-top:10px;background: linear-gradient(135deg, #e84393, #fd79a8);"><i class="fas fa-dharmachakra"></i> Daily Spin</button>
+        <button id="btnHomeSpin" class="btn-main" onclick="openSpin()" style="margin-top:10px;background: linear-gradient(135deg, #e84393, #fd79a8);"><i class="fas fa-dharmachakra"></i> Daily Spin</button>
       </div>
 
       <div class="sec-head"><i class="fas fa-play-circle"></i> Daily Ads</div>
@@ -529,6 +553,8 @@
 
       document.getElementById('ref-link-text').innerText = getRefLink();
       document.getElementById('ref-enter-card').style.display = canManualRef() ? 'block' : 'none';
+      // স্পিন শেষ হলে বাটন গায়েব, কাল সকালে আবার আসবে
+      document.getElementById('btnHomeSpin').style.display = (spinLeft() > 0 && appState.config.spinEnabled !== false) ? '' : 'none';
       document.getElementById('ref-bonus-txt').innerText = (appState.config.refBonus || 5) + " " + sym;
       document.getElementById('bonusAmt').innerText = appState.config.dailyBonusAmount || 20;
       document.getElementById('wd-notice').innerText = appState.config.withdrawNotice || `Minimum withdraw: ${appState.config.minWithdraw||10} ${sym}`;
@@ -852,6 +878,7 @@
     }
     function openSpin() {
       if(appState.config.spinEnabled === false) return toast('স্পিন এখন বন্ধ আছে');
+      if(spinLeft() === 0) return toast('আজকের স্পিন শেষ, কাল সকালে আবার খুলবে');
       drawWheel(); updateSpinBtn(); startSpinFeed(); tickSpinTimer();
       clearInterval(spinTimerIv); spinTimerIv = setInterval(tickSpinTimer, 1000);
       document.getElementById('spinResult').innerText = '';
@@ -895,11 +922,50 @@
         await new Promise(r => setTimeout(r, 4400));
         res.innerText = amt > 0 ? '🎉 অভিনন্দন! আপনি জিতেছেন ' + amt + ' ' + sym : (appState.config.spinLuckMsg || SPIN_SORRY);
         if(amt > 0) toast('🎉 স্পিনে জিতেছেন +' + amt);
+        // সব স্পিন শেষ হলে কয়েক সেকেন্ড পর পপআপ নিজে বন্ধ হয়ে যায়
+        if(spinLeft() === 0) setTimeout(() => { closeSpin(); updateTextElements(); }, 3500);
       } catch(e) {
         console.error('spin error:', e);
         const m = (e && e.message) || '';
         toast(m === 'Ad Closed' ? 'অ্যাডটি সম্পূর্ণ দেখুন, তাহলেই স্পিন পাবেন।' : (/Ad loading/.test(m) ? 'অ্যাড লোড হচ্ছে, একটু পরে চেষ্টা করুন।' : 'স্পিন করা যায়নি, আবার চেষ্টা করুন।'));
       } finally { spinBusy = false; updateSpinBtn(); }
+    }
+
+    // ================= Live Banner (অ্যাডমিন থেকে বদলানো যায়) =================
+    const BANNER_DEFAULT = {
+      id: 'spin-v1', title: 'নতুন আপডেট! 🎉', btn: 'ঠিক আছে, শুরু করি',
+      msg: '🎡 ডেইলি লাকি স্পিন: প্রতিদিন সকালে ১ বার স্পিন করুন, জিতুন ১ থেকে ১০০ টাকা।\n👥 এখন থেকে প্রতিটি নতুন রেফারে ১টা করে এক্সট্রা স্পিন।\n🏆 স্পিনের সময় কে কত টাকা পেলো তাও দেখা যাবে।\n🎁 প্রোমো/গিফট কোড বসানো যাবে Referral ট্যাবে।\n⏰ স্পিন শেষ হলে আজকের অফার শেষ, কাল সকালে আবার নতুন করে খুলবে।'
+    };
+    let bannerChain = false;
+    function bannerCfg() {
+      const c = appState.config || {};
+      return { on: c.bannerOn === undefined ? true : c.bannerOn !== false, id: String(c.bannerId || BANNER_DEFAULT.id),
+               title: c.bannerTitle || BANNER_DEFAULT.title, msg: c.bannerMsg || BANNER_DEFAULT.msg, btn: c.bannerBtn || BANNER_DEFAULT.btn };
+    }
+    function bannerSeen() { try { return localStorage.getItem('bannerSeen'); } catch(e) { return null; } }
+    function bannerNeeded() { const b = bannerCfg(); return b.on && bannerSeen() !== b.id; }
+    function showBanner() {
+      const b = bannerCfg();
+      document.getElementById('bnTitle').innerText = b.title;
+      document.getElementById('bnBtn').innerText = b.btn;
+      document.getElementById('bnLines').innerHTML = String(b.msg).split('\n').map(t => t.trim()).filter(Boolean).map(t => `<div class="bn-line">${esc(t)}</div>`).join('');
+      document.getElementById('bannerOverlay').classList.add('show');
+    }
+    function closeBanner() {
+      document.getElementById('bannerOverlay').classList.remove('show');
+      try { localStorage.setItem('bannerSeen', bannerCfg().id); } catch(e) {}
+      if(bannerChain) { bannerChain = false; nextPopup(); }
+    }
+    // ব্যানারের পর: স্পিন (বাকি থাকলে), না হলে ডেইলি বোনাস
+    function nextPopup() {
+      if(spinLeft() > 0 && appState.config.spinEnabled !== false) { spinChainBonus = true; openSpin(); }
+      else if(appState.user.dailyBonusDate !== todayStr()) showBonus();
+    }
+    // অ্যাডমিন ব্যানার বদলালে (নতুন Banner ID) অ্যাপ খোলা থাকলেও লাইভ দেখায়
+    function maybeShowLiveBanner() {
+      if(!isBooted) return;
+      const open = id => document.getElementById(id).classList.contains('show');
+      if(bannerNeeded() && !open('bannerOverlay') && !open('spinOverlay') && !open('bonusOverlay')) showBanner();
     }
 
     function showBonus(){
@@ -1277,7 +1343,7 @@
         if(snap.exists()) {
           appState.config = snap.val();
           preloadAds();
-          if(isBooted) { updateTextElements(); renderAds(); renderTasks(); }
+          if(isBooted) { updateTextElements(); renderAds(); renderTasks(); maybeShowLiveBanner(); }
         }
       });
 
@@ -1359,8 +1425,7 @@
               retryRefCredit();
               await ensureRefSpinBase();
               // ঢোকার সাথে সাথে স্পিন ভেসে ওঠে; বন্ধ করলে ডেইলি বোনাস দেখায়
-              if(spinLeft() > 0 && appState.config.spinEnabled !== false) { spinChainBonus = true; openSpin(); }
-              else if(appState.user.dailyBonusDate !== today) showBonus();
+              if(bannerNeeded()) { bannerChain = true; showBanner(); } else nextPopup();
             }
           }
         });
