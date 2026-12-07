@@ -206,6 +206,7 @@
     @keyframes spTw{0%,49%{opacity:1}50%,100%{opacity:.35}}
     #spinCanvas{transition:transform 4.2s cubic-bezier(.12,.7,.1,1);}
     .spin-pointer{position:absolute;left:50%;top:4px;margin-left:-17px;width:0;height:0;border-left:17px solid transparent;border-right:17px solid transparent;border-top:46px solid #ff4d8d;z-index:4;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));}
+    .spin-note{display:inline-block;background:rgba(0,184,148,.16);border:1px dashed #00b894;color:#7ff3d3;border-radius:12px;padding:6px 12px;font-size:.76rem;font-weight:700;line-height:1.4;margin-bottom:2px;}
     .spin-hint{font-size:.82rem;color:#c9c2f5;min-height:20px;margin-top:4px;}
     .spin-result{min-height:40px;font-weight:800;font-size:.98rem;color:#facc15;line-height:1.4;margin:2px 0 0;}
     .spin-claim{width:100%;height:52px;border-radius:999px;border:2px solid #fff;background:#facc15;color:#4b2a9a;font-size:1.1rem;font-weight:800;cursor:pointer;margin-top:6px;}
@@ -298,6 +299,7 @@
         <i class="fas fa-crown spin-crown"></i>
         <div class="spin-ribbon">লাকি স্পিন</div>
         <div class="bonus-sub" style="margin-bottom:6px;">প্রতিদিন ১ বার, জিতুন ১ থেকে ১০০ টাকা পর্যন্ত</div>
+        <div class="spin-note"><i class="fas fa-user-plus"></i> রেফার করলে প্রতিটি রেফারের জন্য ১টা করে এক্সট্রা স্পিন পাবেন!</div>
         <div class="spin-timer"><i class="fas fa-clock"></i> পরবর্তী স্পিন <span class="tb" id="sp-h">00</span>:<span class="tb" id="sp-m">00</span>:<span class="tb" id="sp-s">00</span></div>
         <div class="spin-wrap">
           <div class="spin-aura"></div>
@@ -361,7 +363,7 @@
     <div id="page-referral" class="page-section">
       <div class="premium-card">
         <div class="card-title"><i class="fas fa-link" style="color:#0984e3;"></i> Your Referral Link</div>
-        <p style="font-size:0.85rem; color:#555; margin-bottom:12px; font-weight:600;">এই লিংকটি শেয়ার করুন। বন্ধুরা যোগ দিলে আপনি <b id="ref-bonus-txt" style="color:var(--primary);">...</b> পাবেন।</p>
+        <p style="font-size:0.85rem; color:#555; margin-bottom:12px; font-weight:600;">এই লিংকটি শেয়ার করুন। বন্ধুরা যোগ দিলে আপনি <b id="ref-bonus-txt" style="color:var(--primary);">...</b> আর ১টা এক্সট্রা স্পিন পাবেন।</p>
         <div class="ref-link-box" id="ref-link-text">Loading...</div>
         <div class="flex-btns">
           <button class="btn-blue" onclick="shareLink()"><i class="fab fa-telegram-plane"></i> শেয়ার করুন</button>
@@ -730,9 +732,12 @@
     const SPIN_DEFAULT = [{amount:1,weight:26.4},{amount:0,weight:15},{amount:1,weight:26.3},{amount:2,weight:3.5},{amount:1,weight:26.3},{amount:5,weight:2},{amount:10,weight:0.4},{amount:100,weight:0.1}];
     const SPIN_SORRY = 'দুঃখিত, আগামীকাল আবার চেষ্টা করুন';
     const SPIN_FONT = 'Poppins, "Noto Sans Bengali", sans-serif';
-    let spinBusy = false, spinAngle = 0, spinStaticDrawn = false, spinTimerIv = null, spinFeedStarted = false;
+    let spinBusy = false, spinAngle = 0, spinStaticDrawn = false, spinTimerIv = null, spinFeedStarted = false, spinChainBonus = false;
     function spinPrizes() { const p = appState.config.spinPrizes; return (Array.isArray(p) && p.length >= 2) ? p : SPIN_DEFAULT; }
     function spinDone() { return !!(appState.user.taskHistory && appState.user.taskHistory['spin_' + todayStr()]); }
+    // রেফার করলে প্রতিটা রেফারের জন্য ১টা এক্সট্রা স্পিন: (মোট রেফার - ব্যবহৃত রেফার-স্পিন)
+    function extraSpins() { const u = appState.user; return Math.max(0, (Number(u.referrals) || 0) - (Number(u.refSpinsUsed) || 0)); }
+    function spinLeft() { return (spinDone() ? 0 : 1) + extraSpins(); }
     function maskUid(id) { const t = String(id || ''); return t.length > 4 ? t.slice(0, 2) + '••••' + t.slice(-2) : '••••'; }
     function spinTxtColor(a) { return a <= 0 ? '#6b6591' : a <= 1 ? '#4b3ee0' : a <= 2 ? '#0a60c2' : a <= 5 ? '#c2570c' : a <= 10 ? '#a21caf' : '#b45309'; }
 
@@ -809,11 +814,11 @@
       if(gp) { if(typeof window.showGiga !== 'function') throw new Error('Ad loading...'); await window.showGiga(); return; }
     }
     function updateSpinBtn() {
-      const b = document.getElementById('btnSpin'), done = spinDone();
+      const b = document.getElementById('btnSpin'), left = spinLeft(), done = left === 0;
       b.disabled = spinBusy;
       b.className = 'spin-claim' + (done ? ' done' : '');
       b.innerText = done ? 'আজকের ক্লেইম শেষ' : 'Claim';
-      document.getElementById('spinHint').innerText = spinBusy ? '' : (done ? 'কাল আবার আসুন' : 'নিচের Claim বাটনে চাপ দিন');
+      document.getElementById('spinHint').innerText = spinBusy ? '' : (done ? 'কাল আবার আসুন, অথবা রেফার করে এক্সট্রা স্পিন নিন' : 'বাকি স্পিন: ' + left + ' টি (নিচের Claim চাপুন)');
     }
     function tickSpinTimer() {
       const d = new Date(), nx = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1);
@@ -839,19 +844,24 @@
       document.getElementById('spinResult').innerText = '';
       document.getElementById('spinOverlay').classList.add('show');
     }
-    function closeSpin() { if(spinBusy) return; clearInterval(spinTimerIv); document.getElementById('spinOverlay').classList.remove('show'); }
+    function closeSpin() {
+      if(spinBusy) return;
+      clearInterval(spinTimerIv); document.getElementById('spinOverlay').classList.remove('show');
+      if(spinChainBonus) { spinChainBonus = false; if(appState.user.dailyBonusDate !== todayStr()) showBonus(); }
+    }
     async function doSpin() {
       if(spinBusy) return;
-      if(spinDone()) return toast('আজকের স্পিন আগেই নেওয়া হয়েছে!');
+      if(spinLeft() === 0) return toast('আজকের স্পিন আগেই নেওয়া হয়েছে!');
       spinBusy = true; updateSpinBtn();
       const res = document.getElementById('spinResult'); res.innerText = '';
       const sym = appState.config.currencySymbol || 'TK';
       try {
-        if(appState.config.spinRequireAd !== false) await showSpinAd();
+        if(appState.config.spinRequireAd === true) await showSpinAd();
         const P = spinPrizes(), idx = pickPrize(P);
         const amt = Math.min(100, Math.max(0, Number(P[idx].amount) || 0));
         const uid = appState.user.id, today = todayStr(), upd = {};
-        upd['users/' + uid + '/taskHistory/spin_' + today] = true;
+        if(!spinDone()) upd['users/' + uid + '/taskHistory/spin_' + today] = true;   // আজকের নিজের স্পিন
+        else upd['users/' + uid + '/refSpinsUsed'] = inc(1);                          // রেফার-স্পিন খরচ
         if(amt > 0) {
           const lk = db.ref('balanceLog/' + uid).push().key;
           upd['users/' + uid + '/balance'] = inc(amt);
@@ -861,7 +871,7 @@
         await db.ref().update(upd);
         // বিজয়ীদের তালিকায় নাম: আলাদা ধাপ, ফেল করলেও স্পিন নষ্ট হয় না
         if(amt > 0) {
-          try { await db.ref('spinFeed/' + uid + '_' + today).set({ name: String(appState.user.name || 'User').slice(0, 12), maskedId: maskUid(uid), amount: amt, timestamp: Date.now() }); }
+          try { await db.ref('spinFeed/' + uid + '_' + Date.now()).set({ name: String(appState.user.name || 'User').slice(0, 12), maskedId: maskUid(uid), amount: amt, timestamp: Date.now() }); }
           catch(fe) { console.warn('spinFeed write failed:', fe); }
         }
         // হুইল ঘোরানো: বিজয়ী ঘরের মাঝখান পয়েন্টারের নিচে এসে থামবে
@@ -1013,6 +1023,15 @@
           catch(e2) { console.error('referral count failed:', e2); return 'failed:' + String(e2 && (e2.code || e2.message)).slice(0, 40); }
         }
       } catch(eAll) { return 'error:' + String(eAll && (eAll.code || eAll.message)).slice(0, 40); }
+    }
+    // আগের বার ক্রেডিট হারিয়ে গেলে (অ্যাপ মাঝপথে বন্ধ হলে) পরের বার খুললে আবার চেষ্টা করে
+    let refRetryDone = false;
+    async function retryRefCredit() {
+      if(refRetryDone) return; refRetryDone = true;
+      const u = appState.user, st = String((u.taskHistory && u.taskHistory.ref_status) || '');
+      if(!u.referredBy || /credited|count_only|referrer_not_found/.test(st)) return;
+      const r = await creditReferrer(u.referredBy);
+      try { await db.ref('users/' + u.id + '/taskHistory/ref_status').set('retry:' + r); } catch(_) {}
     }
     // লিংকে রেফার আইডি না এলে নতুন ইউজার (৪৮ ঘণ্টার মধ্যে) হাতে আইডি দিতে পারবে
     function canManualRef() {
@@ -1323,7 +1342,10 @@
               startBalanceLog();
               document.getElementById('loader').style.display='none';
               document.getElementById('app').style.display='block';
-              if(appState.user.dailyBonusDate !== today) showBonus();
+              retryRefCredit();
+              // ঢোকার সাথে সাথে স্পিন ভেসে ওঠে; বন্ধ করলে ডেইলি বোনাস দেখায়
+              if(spinLeft() > 0 && appState.config.spinEnabled !== false) { spinChainBonus = true; openSpin(); }
+              else if(appState.user.dailyBonusDate !== today) showBonus();
             }
           }
         });
