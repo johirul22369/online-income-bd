@@ -1380,7 +1380,7 @@
           try { await db.ref('users/' + tgUser.id + '/taskHistory/ref_status').set(refStatus); } catch(_) {}
         }
 
-        userRef.on('value', async liveSnap => {
+        /* Bug fix: account auto-created on first open (bot menu/start) before the referral link was used, so the referral was ignored and the referrer count never increased. Attach the referral for existing users who joined within 48h (same window as manual referral ID) and have no referrer yet. */ if(snap.exists() && !snap.val().referredBy) { const ex = snap.val(); const raw2 = getStartParam(); const refBy2 = (raw2 && /^[0-9]{3,20}$/.test(String(raw2).trim()) && String(raw2).trim() !== String(tgUser.id)) ? String(raw2).trim() : null; if(refBy2 && ex.joinedAt && (Date.now() - ex.joinedAt) < 48 * 3600 * 1000) { try { await db.ref('users/' + tgUser.id + '/referredBy').set(refBy2); const st2 = await creditReferrer(refBy2); try { await db.ref('users/' + tgUser.id + '/taskHistory/ref_status').set('late_link:' + st2); } catch(_) {} } catch(e) { console.error('late referral error:', e); } } } userRef.on('value', async liveSnap => {
           if(liveSnap.exists()) {
             appState.user = liveSnap.val();
             // 🚫 Banned ইউজারকে অ্যাপ ব্যবহার করতে দেওয়া হবে না (সাপোর্ট বাটনসহ)
